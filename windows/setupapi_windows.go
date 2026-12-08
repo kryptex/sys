@@ -1111,19 +1111,16 @@ func SetupDiGetDeviceProperty(deviceInfoSet DevInfo, deviceInfoData *DevInfoData
 	}
 }
 
+// UTF16ToStrings decodes a double-NUL-terminated list of UTF-16 strings.
 func UTF16ToStrings(u16 []uint16) []string {
 	var strings []string
-	start := 0
-	for i := 0; i < len(u16)-1; i++ { // iterate until the second last element
-		if u16[i] == 0 {
-			if u16[i+1] == 0 { // check for double null termination
-				break
-			}
-			if start != i {
-				strings = append(strings, UTF16ToString(u16[start:i]))
-			}
-			start = i + 1
+	for len(u16) > 0 {
+		n := wcslen(u16)
+		if n == 0 || n == len(u16) {
+			break
 		}
+		strings = append(strings, UTF16ToString(u16[:n]))
+		u16 = u16[n+1:]
 	}
 	return strings
 }

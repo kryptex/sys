@@ -15,6 +15,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 	"syscall"
@@ -25,6 +26,25 @@ import (
 
 	"golang.org/x/sys/windows"
 )
+
+func TestUTF16ToStrings(t *testing.T) {
+	for _, tt := range []struct {
+		name string
+		in   []uint16
+		want []string
+	}{
+		{"empty", []uint16{0, 0}, nil},
+		{"single", []uint16{'A', 0, 0}, []string{"A"}},
+		{"multiple", []uint16{'A', 0, 'B', 'C', 0, 0}, []string{"A", "BC"}},
+		{"after terminator", []uint16{'A', 0, 0, 'B', 0, 0}, []string{"A"}},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := windows.UTF16ToStrings(tt.in); !slices.Equal(got, tt.want) {
+				t.Errorf("UTF16ToStrings(%v) = %q, want %q", tt.in, got, tt.want)
+			}
+		})
+	}
+}
 
 func TestWin32finddata(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "long_name.and_extension")
